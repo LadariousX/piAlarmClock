@@ -1,0 +1,9 @@
+# Secrets (Resend key, email)
+.env
+# Runtime state and logs written by the Pi
+alarm.json
+cron.log
+# Python / IDE
+__pycache__/
+.venv/
+.idea/
