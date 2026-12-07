@@ -38,10 +38,11 @@ BUZZER_PIN = 26
 STATE_FILE = Path(__file__).with_name("alarm.json")
 ENV_FILE = Path(__file__).with_name(".env")
 
-# Default loudness, 0-100 (changeable on the web page)
+# Default loudness, 0-100 (changeable on the web page). While ringing, the
+# alarm starts at this volume and rises steadily to 100 by RING_MAX_SECONDS.
 VOLUME = 30
 # The alarm gives up and goes quiet after this long if not stopped
-RING_MAX_SECONDS = 5 * 60
+RING_MAX_SECONDS = 15 * 60
 # How many minutes before the alarm the code email is sent
 EMAIL_LEAD_MINUTES = 3
 # Code entry ends this many seconds after the last tap. The two longest pauses
@@ -178,9 +179,18 @@ def drain_presses():
             return
 
 
+def ramped_volume(deadline):
+    """Volume (0-100) for now: rises linearly from the set volume at the
+    start of ringing to 100 at `deadline`."""
+    start = state["volume"]
+    elapsed = RING_MAX_SECONDS - (deadline - time.monotonic())
+    frac = max(0.0, min(1.0, elapsed / RING_MAX_SECONDS))
+    return start + (100 - start) * frac
+
+
 def play_until_press(deadline):
     """Loop the alarm tone until the button is pressed (returns the press time)
-    or the deadline passes (returns None)."""
+    or the deadline passes (returns None). Gets louder as `deadline` nears."""
     while True:
         for freq, seconds in ALARM_TONE:
             if time.monotonic() >= deadline:
@@ -188,7 +198,7 @@ def play_until_press(deadline):
                 return None
             if freq:
                 buzzer.frequency = freq
-                buzzer.value = state["volume"] / 200
+                buzzer.value = ramped_volume(deadline) / 200
             try:
                 pressed_at = presses.get(timeout=seconds)
                 buzzer.off()
