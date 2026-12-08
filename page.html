@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alarm</title>
+<style>body{font-family:sans-serif;max-width:48em;margin:2em auto;padding:0 1em;font-size:1.2em}
+input,button{font-size:1em}td{padding:.2em .5em}
+.cols{display:flex;flex-wrap:wrap;gap:2em}
+.cols>div{flex:1 1 18em}
+.help p{line-height:1.4}
+.help input[type=email]{width:100%;box-sizing:border-box}
+.buttons{text-align:center;margin-top:1.5em}
+dialog{text-align:center;border:none;border-radius:.5em;padding:1.5em 2em}
+.code{font-size:4em;font-weight:bold;letter-spacing:.2em;margin:.2em 0}</style></head>
+<body>
+<form method="post" action="/">
+<div class="cols">
+<div>
+  <h1>Alarm Clock</h1>
+  <p>Now: $now</p>
+  <p>Status: <b>$status</b></p>
+  <p><label><input type="checkbox" name="enabled" $checked> <b>Alarms on</b></label></p>
+  <table>
+    <tr><td><label><input type="checkbox" name="on0" $on0> Mon</label></td>
+      <td><input type="time" name="time0" value="$time0" required></td></tr>
+    <tr><td><label><input type="checkbox" name="on1" $on1> Tue</label></td>
+      <td><input type="time" name="time1" value="$time1" required></td></tr>
+    <tr><td><label><input type="checkbox" name="on2" $on2> Wed</label></td>
+      <td><input type="time" name="time2" value="$time2" required></td></tr>
+    <tr><td><label><input type="checkbox" name="on3" $on3> Thu</label></td>
+      <td><input type="time" name="time3" value="$time3" required></td></tr>
+    <tr><td><label><input type="checkbox" name="on4" $on4> Fri</label></td>
+      <td><input type="time" name="time4" value="$time4" required></td></tr>
+    <tr><td><label><input type="checkbox" name="on5" $on5> Sat</label></td>
+      <td><input type="time" name="time5" value="$time5" required></td></tr>
+    <tr><td><label><input type="checkbox" name="on6" $on6> Sun</label></td>
+      <td><input type="time" name="time6" value="$time6" required></td></tr>
+  </table>
+  <p><label>Volume <input type="range" name="volume" min="0" max="100" value="$volume"
+     oninput="this.nextElementSibling.value=this.value"> <output>$volume</output></label></p>
+</div>
+<div class="help">
+  <h2>Stopping the alarm</h2>
+  <p>$lead minutes before each alarm, a 4-digit code is
+  emailed to:</p>
+  <p><input type="email" name="email" value="$email" required
+     placeholder="you@example.com"></p>
+  <p>To stop the alarm, tap the code on the button: tap each digit's number,
+  pausing between digits.</p>
+  <p>If no code is entered, the alarm stops by itself after $max_min
+  minutes.</p>
+</div>
+</div>
+<div class="buttons"><button type="submit">Save</button>
+  <button type="submit" name="test" value="1">Save &amp; test alarm</button></div>
+</form>
+<!-- Shown only after "Save & test alarm", while the test is ringing -->
+<dialog id="code-popup">
+  <h2>Test alarm code</h2>
+  <p class="code">$test_code</p>
+  <form method="dialog"><button>OK</button></form>
+</dialog>
+<script>if ("$test_code") document.getElementById("code-popup").showModal();</script>
+</body></html>
